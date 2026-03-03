@@ -4,7 +4,21 @@
 
 ## 1 How to Run
 
-### 方式一：Docker 一键启动（推荐）
+### 方式一：一键运行脚本（推荐）
+
+**Windows 用户**（双击或 CMD 执行）：
+```bash
+run.bat
+```
+
+**macOS / Linux / Git Bash 用户**：
+```bash
+bash run.sh
+```
+
+> 脚本会自动检测环境、安装 Python 依赖，并提供菜单选择运行模式。
+
+### 方式二：Docker 一键启动
 
 ```bash
 # 在项目根目录下执行
@@ -14,7 +28,7 @@ docker-compose up --build -d
 # 默认地址: http://localhost:8000
 ```
 
-### 方式二：本地 Python 运行
+### 方式三：本地 Python 运行
 
 ```bash
 cd backend
@@ -22,7 +36,7 @@ pip install -r requirements.txt
 python main.py
 ```
 
-### 方式三：PyInstaller 打包为 .exe
+### 方式四：PyInstaller 打包为 .exe
 
 ```bash
 cd backend
@@ -47,9 +61,18 @@ pyinstaller --name="学生成绩管理系统" --windowed --onefile main.py
 ```
 label-02319/
 ├── README.md                     # 项目说明文档
+├── run.sh                        # 跨平台一键运行脚本 (Bash)
+├── run.bat                       # Windows 一键运行脚本 (CMD)
 ├── .svnignore                    # SVN 忽略规则
 ├── .gitignore                    # Git 忽略规则
 ├── docker-compose.yml            # Docker 编排配置
+├── scripts/                      # 工具脚本
+│   └── count_lines.py            # 代码行统计 (替代SourceCounter)
+├── docs/                         # 文档目录
+│   ├── project_design.md         # 项目设计文档
+│   ├── performance_report.md     # 性能测试报告 (自动生成)
+│   ├── stability_report.md       # 稳定性测试报告 (自动生成)
+│   └── code_statistics.md        # 代码行统计报告 (自动生成)
 └── backend/                      # 后端主代码目录
     ├── main.py                   # 应用程序主入口
     ├── requirements.txt          # Python 依赖列表
@@ -80,9 +103,13 @@ label-02319/
     │       ├── theme_manager.py  # 主题管理器
     │       ├── dark_cyber.qss    # 深色科技主题
     │       └── light_clean.qss   # 浅色清新主题
-    └── utils/                    # 工具模块
-        ├── export_utils.py       # 导入/导出工具（Excel/CSV）
-        └── path_utils.py         # 路径工具函数
+    ├── utils/                    # 工具模块
+    │   ├── export_utils.py       # 导入/导出工具（Excel/CSV）
+    │   ├── validators.py         # 输入校验（邮箱/手机号正则）
+    │   └── path_utils.py         # 路径工具函数
+    └── tests/                    # 测试模块
+        ├── test_performance.py   # 性能基准测试
+        └── test_stability.py     # 稳定性与断电恢复测试
 ```
 
 ## 5 数据库设计
@@ -127,9 +154,70 @@ svn log --limit 20
 ### 交付截图
 
 - **SVN 提交日志截图**：执行 `svn log` 命令获取提交记录，截图保存
-- **代码行统计截图**：使用 SourceCounter 工具对 `backend/` 目录进行统计，截图保存
+- **代码行统计截图**：使用 SourceCounter 工具或 `python scripts/count_lines.py` 对 `backend/` 目录进行统计，截图保存
 
-## 7 功能清单
+## 7 性能测试
+
+### 运行性能基准测试
+
+```bash
+cd backend
+pip install psutil  # 可选，用于内存/CPU监控
+python tests/test_performance.py
+```
+
+测试内容：
+- 单条 CRUD 操作响应时间（要求 ≤500ms）
+- 批量导入 100 条记录耗时
+- 内存占用（要求 ≤500MB）
+- 空闲 CPU 使用率（要求 ≤5%）
+
+测试报告自动生成到 `docs/performance_report.md`。
+
+### 运行稳定性测试
+
+```bash
+cd backend
+python tests/test_stability.py          # 默认60秒快速测试
+python tests/test_stability.py 300      # 5分钟完整测试
+```
+
+测试内容：
+- 连续高频 CRUD 压力测试
+- 断电恢复（事务一致性验证）
+- WAL 日志模式验证
+- 内存泄漏检测
+
+测试报告自动生成到 `docs/stability_report.md`。
+
+## 8 代码行统计
+
+```bash
+python scripts/count_lines.py
+```
+
+统计内容：
+- 每个源文件的总行数、代码行、注释行、空行
+- 项目整体注释率（要求 ≥20%）
+
+报告自动生成到 `docs/code_statistics.md`。
+
+## 9 输入校验说明
+
+系统对关键输入字段实现了**前端+后端双重验证**：
+
+| 字段 | 校验规则 | 前端校验 | 后端校验 |
+|------|----------|----------|----------|
+| 学号 | 必填，唯一性 | ✅ | ✅ |
+| 姓名 | 必填 | ✅ | ✅ |
+| 手机号 | 正则：`1[3-9]\d{9}` (1开头11位) | ✅ 红色提示 | ✅ ValueError |
+| 邮箱 | 正则：`RFC 5322 简化版` | ✅ 红色提示 | ✅ ValueError |
+
+- 前端校验：输入框下方显示红色错误提示文本，输入框边框变红
+- 后端校验：Service 层抛出 `ValueError`，防止绕过 UI 直接写入非法数据
+- 空值跳过：手机号和邮箱为非必填字段，留空时不校验
+
+## 10 功能清单
 
 | 模块 | 功能 | 状态 |
 |------|------|------|
@@ -140,8 +228,12 @@ svn log --limit 20
 | 换肤功能 | 深色科技 / 浅色清新 两套 QSS 主题 | ✅ |
 | 主窗口 | 菜单栏 + 工具栏 + 标签页 + 状态栏 | ✅ |
 | 数据一致性 | SQLite WAL + 事务回滚 | ✅ |
+| 输入校验 | 邮箱/手机号正则 + 前端/后端双重验证 | ✅ |
+| 性能测试 | CRUD响应时间/内存/CPU 自动化基准测试 | ✅ |
+| 稳定性测试 | 压力测试 + 断电恢复 + WAL验证 | ✅ |
+| 代码统计 | 代码行/注释行/空行/注释率 自动统计 | ✅ |
 
-## 8 题目内容
+## 11 题目内容
 
 一、 题目要求：开发Qt主窗口应用程序，实现如下学生成绩管理系统。 
 （一）功能要求 

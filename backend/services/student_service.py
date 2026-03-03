@@ -13,6 +13,7 @@
 import logging
 from datetime import datetime
 from database.db_manager import DatabaseManager
+from utils.validators import validate_email, validate_phone
 
 logger = logging.getLogger(__name__)
 
@@ -102,6 +103,16 @@ class StudentService:
         if not data.get("student_id") or not data.get("name"):
             raise ValueError("学号和姓名为必填项")
 
+        # 校验手机号格式（后端双重校验）
+        phone_valid, phone_err = validate_phone(data.get("phone", ""))
+        if not phone_valid:
+            raise ValueError(phone_err)
+
+        # 校验邮箱格式（后端双重校验）
+        email_valid, email_err = validate_email(data.get("email", ""))
+        if not email_valid:
+            raise ValueError(email_err)
+
         sql = """
             INSERT INTO students (student_id, name, gender, class_name,
                                   birth_date, phone, email)
@@ -131,6 +142,16 @@ class StudentService:
         Returns:
             int: 受影响行数
         """
+        # 校验手机号格式（后端双重校验）
+        phone_valid, phone_err = validate_phone(data.get("phone", ""))
+        if not phone_valid:
+            raise ValueError(phone_err)
+
+        # 校验邮箱格式（后端双重校验）
+        email_valid, email_err = validate_email(data.get("email", ""))
+        if not email_valid:
+            raise ValueError(email_err)
+
         sql = """
             UPDATE students SET
                 name = ?, gender = ?, class_name = ?,

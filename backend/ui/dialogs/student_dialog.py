@@ -5,7 +5,7 @@
 职责：
   - 学生信息的新增/编辑表单
   - 学号自动生成功能
-  - 表单校验（学号唯一、必填项）
+  - 表单校验（学号唯一、必填项、邮箱/手机格式）
   - 统一的表单样式与布局
 ============================================================
 """
@@ -17,6 +17,9 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import Qt, QDate
 from PySide6.QtGui import QFont
+
+# 导入通用校验模块（邮箱/手机号正则校验）
+from utils.validators import validate_email, validate_phone
 
 
 class StudentDialog(QDialog):
@@ -112,16 +115,30 @@ class StudentDialog(QDialog):
         form_layout.addRow("出生日期：", self.birth_date)
 
         # 联系电话
+        phone_container = QVBoxLayout()
         self.phone_input = QLineEdit()
-        self.phone_input.setPlaceholderText("请输入联系电话")
+        self.phone_input.setPlaceholderText("请输入联系电话（如: 13800138000）")
         self.phone_input.setMinimumHeight(36)
-        form_layout.addRow("联系电话：", self.phone_input)
+        phone_container.addWidget(self.phone_input)
+        # 手机号格式校验错误提示标签
+        self.phone_error_label = QLabel("")
+        self.phone_error_label.setStyleSheet("color: red; font-size: 11px;")
+        self.phone_error_label.setVisible(False)
+        phone_container.addWidget(self.phone_error_label)
+        form_layout.addRow("联系电话：", phone_container)
 
         # 电子邮箱
+        email_container = QVBoxLayout()
         self.email_input = QLineEdit()
-        self.email_input.setPlaceholderText("请输入电子邮箱")
+        self.email_input.setPlaceholderText("请输入电子邮箱（如: user@example.com）")
         self.email_input.setMinimumHeight(36)
-        form_layout.addRow("电子邮箱：", self.email_input)
+        email_container.addWidget(self.email_input)
+        # 邮箱格式校验错误提示标签
+        self.email_error_label = QLabel("")
+        self.email_error_label.setStyleSheet("color: red; font-size: 11px;")
+        self.email_error_label.setVisible(False)
+        email_container.addWidget(self.email_error_label)
+        form_layout.addRow("电子邮箱：", email_container)
 
         main_layout.addLayout(form_layout)
 
@@ -174,8 +191,23 @@ class StudentDialog(QDialog):
             new_id = self._auto_id_func()
             self.student_id_input.setText(new_id)
 
+    def _clear_validation_errors(self):
+        """清除所有校验错误提示"""
+        self.phone_error_label.setVisible(False)
+        self.phone_error_label.setText("")
+        self.phone_input.setStyleSheet("")
+        self.email_error_label.setVisible(False)
+        self.email_error_label.setText("")
+        self.email_input.setStyleSheet("")
+
     def _on_save(self):
-        """保存按钮点击：校验并接受对话框"""
+        """
+        保存按钮点击：校验并接受对话框
+        包含必填项校验和邮箱/手机号格式正则校验（前端校验）
+        """
+        # 清除之前的错误提示
+        self._clear_validation_errors()
+
         # 必填项校验
         if not self.student_id_input.text().strip():
             self.student_id_input.setFocus()
@@ -183,6 +215,27 @@ class StudentDialog(QDialog):
         if not self.name_input.text().strip():
             self.name_input.setFocus()
             return
+
+        # ---- 手机号格式校验（正则） ----
+        phone = self.phone_input.text().strip()
+        phone_valid, phone_err = validate_phone(phone)
+        if not phone_valid:
+            self.phone_error_label.setText(phone_err)
+            self.phone_error_label.setVisible(True)
+            self.phone_input.setStyleSheet("border: 1px solid red;")
+            self.phone_input.setFocus()
+            return
+
+        # ---- 邮箱格式校验（正则） ----
+        email = self.email_input.text().strip()
+        email_valid, email_err = validate_email(email)
+        if not email_valid:
+            self.email_error_label.setText(email_err)
+            self.email_error_label.setVisible(True)
+            self.email_input.setStyleSheet("border: 1px solid red;")
+            self.email_input.setFocus()
+            return
+
         self.accept()
 
     def get_data(self) -> dict:
