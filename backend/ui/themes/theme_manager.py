@@ -102,6 +102,10 @@ class ThemeManager:
             with open(qss_path, "r", encoding="utf-8") as f:
                 stylesheet = f.read()
 
+            # 替换路径占位符，确保图标路径正确
+            theme_dir = os.path.dirname(qss_path).replace("\\", "/")
+            stylesheet = stylesheet.replace("{{THEME_DIR}}", theme_dir)
+
             # 应用样式表
             self.app.setStyleSheet(stylesheet)
             self.current_theme = theme_key

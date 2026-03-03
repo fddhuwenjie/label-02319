@@ -333,17 +333,9 @@ QComboBox::drop-down {
 }
 
 QComboBox::down-arrow {
-    image: none;
-    width: 0;
-    height: 0;
-    border-left: 5px solid transparent;
-    border-right: 5px solid transparent;
-    border-top: 6px solid #94a3b8;
-    margin-right: 6px;
-}
-
-QComboBox::down-arrow:hover {
-    border-top-color: #00d4ff;
+    image: url({{THEME_DIR}}/icons/arrow_down_light.svg);
+    width: 12px;
+    height: 12px;
 }
 
 QComboBox QAbstractItemView {
@@ -389,17 +381,9 @@ QDateEdit::drop-down {
 }
 
 QDateEdit::down-arrow {
-    image: none;
-    width: 0;
-    height: 0;
-    border-left: 5px solid transparent;
-    border-right: 5px solid transparent;
-    border-top: 6px solid #94a3b8;
-    margin-right: 6px;
-}
-
-QDateEdit::down-arrow:hover {
-    border-top-color: #00d4ff;
+    image: url({{THEME_DIR}}/icons/arrow_down_light.svg);
+    width: 12px;
+    height: 12px;
 }
 
 /* ============ 微调框 ============ */
@@ -431,16 +415,9 @@ QSpinBox::up-button:hover, QDoubleSpinBox::up-button:hover {
 }
 
 QSpinBox::up-arrow, QDoubleSpinBox::up-arrow {
-    image: none;
-    width: 0;
-    height: 0;
-    border-left: 4px solid transparent;
-    border-right: 4px solid transparent;
-    border-bottom: 5px solid #94a3b8;
-}
-
-QSpinBox::up-arrow:hover, QDoubleSpinBox::up-arrow:hover {
-    border-bottom-color: #00d4ff;
+    image: url({{THEME_DIR}}/icons/arrow_up_light.svg);
+    width: 10px;
+    height: 10px;
 }
 
 QSpinBox::down-button, QDoubleSpinBox::down-button {
@@ -458,16 +435,9 @@ QSpinBox::down-button:hover, QDoubleSpinBox::down-button:hover {
 }
 
 QSpinBox::down-arrow, QDoubleSpinBox::down-arrow {
-    image: none;
-    width: 0;
-    height: 0;
-    border-left: 4px solid transparent;
-    border-right: 4px solid transparent;
-    border-top: 5px solid #94a3b8;
-}
-
-QSpinBox::down-arrow:hover, QDoubleSpinBox::down-arrow:hover {
-    border-top-color: #00d4ff;
+    image: url({{THEME_DIR}}/icons/arrow_down_light.svg);
+    width: 10px;
+    height: 10px;
 }
 
 /* ============ 标签 ============ */
@@ -613,6 +583,7 @@ QCalendarWidget QToolButton {
     font-size: 13px;
     font-weight: bold;
     min-width: 40px;
+    min-height: 28px;
 }
 
 QCalendarWidget QToolButton:hover {
@@ -624,6 +595,7 @@ QCalendarWidget QToolButton#qt_calendar_nextmonth {
     qproperty-icon: none;
     min-width: 28px;
     max-width: 28px;
+    min-height: 28px;
     font-size: 16px;
     color: #00d4ff;
 }
@@ -636,11 +608,31 @@ QCalendarWidget QToolButton#qt_calendar_nextmonth {
     qproperty-text: ">";
 }
 
+/* 月份/年份选择按钮 */
+QCalendarWidget QToolButton#qt_calendar_monthbutton,
+QCalendarWidget QToolButton#qt_calendar_yearbutton {
+    min-height: 28px;
+    padding: 4px 12px;
+}
+
+/* 月份按钮隐藏下拉箭头，文字居中 */
+QCalendarWidget QToolButton#qt_calendar_monthbutton::menu-indicator {
+    image: none;
+    width: 0;
+    height: 0;
+}
+
+QCalendarWidget QToolButton#qt_calendar_monthbutton {
+    padding-right: 12px;
+    qproperty-toolButtonStyle: ToolButtonTextOnly;
+}
+
 /* 日历导航栏容器 */
 QCalendarWidget QWidget#qt_calendar_navigationbar {
     background-color: #1e293b;
     padding: 4px;
     border-bottom: 1px solid #334155;
+    min-height: 36px;
 }
 
 /* 日历表头（星期几） */
