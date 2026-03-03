@@ -197,6 +197,7 @@ class MainWindow(QMainWindow):
         toolbar = QToolBar("主工具栏")
         toolbar.setMovable(False)
         toolbar.setFont(QFont("Microsoft YaHei", 10))
+        toolbar.setToolButtonStyle(Qt.ToolButtonTextUnderIcon)
         self.addToolBar(toolbar)
 
         # 学生管理按钮（使用 Qt 标准图标代替 emoji）
