@@ -41,7 +41,7 @@ if base_dir not in sys.path:
     sys.path.insert(0, base_dir)
 
 from PySide6.QtWidgets import QApplication
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QLocale
 from PySide6.QtGui import QFont
 
 from utils.path_utils import get_db_path
@@ -64,6 +64,10 @@ def main():
     app = QApplication(sys.argv)
     app.setApplicationName("学生成绩管理系统")
     app.setApplicationVersion("1.0.0")
+
+    # 设置中文区域（让日历、日期选择器等控件显示中文）
+    chinese_locale = QLocale(QLocale.Chinese, QLocale.China)
+    QLocale.setDefault(chinese_locale)
 
     # 设置默认字体
     font = QFont("Microsoft YaHei", 10)

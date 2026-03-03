@@ -86,7 +86,7 @@ class CourseView(QWidget):
         refresh_btn = QPushButton("刷 新")
         refresh_btn.setMinimumHeight(36)
         refresh_btn.setCursor(Qt.PointingHandCursor)
-        refresh_btn.clicked.connect(self.refresh_data)
+        refresh_btn.clicked.connect(self._on_refresh)
         search_layout.addWidget(refresh_btn)
 
         main_layout.addLayout(search_layout)
@@ -163,6 +163,11 @@ class CourseView(QWidget):
         btn_layout.addWidget(delete_btn)
 
         main_layout.addLayout(btn_layout)
+
+    def _on_refresh(self):
+        """刷新按钮点击：刷新数据并弹出 Toast 提示"""
+        self.refresh_data()
+        Toast.success(self.window(), "数据已刷新")
 
     def refresh_data(self):
         """刷新表格数据"""
